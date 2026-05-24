@@ -8765,8 +8765,10 @@ class GatewayRunner:
 
             # Auto voice reply: send TTS audio before the text response
             _already_sent = bool(agent_result.get("already_sent"))
+            _voice_sent = False
             if self._should_send_voice_reply(event, response, agent_messages, already_sent=_already_sent):
                 await self._send_voice_reply(event, response)
+                _voice_sent = True
 
             # If streaming already delivered the response, extract and
             # deliver any MEDIA: files before returning None.  Streaming
@@ -8801,6 +8803,10 @@ class GatewayRunner:
                             )
                     except Exception as _e:
                         logger.debug("trailing footer send failed: %s", _e)
+                return None
+
+            # If voice reply was sent, skip text delivery (voice-only mode)
+            if _voice_sent:
                 return None
 
             return response
